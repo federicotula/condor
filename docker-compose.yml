@@ -5,6 +5,16 @@ services:
     command: ["node", "--watch-path=/app/src", "src/cli.js", "web"]
     ports:
       - "${CONDOR_PORT:-8000}:8000"
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.condor.rule: Host(`condor.${BASE_DOMAIN:-localhost}`)
+      traefik.http.routers.condor.entrypoints: web
+      traefik.http.services.condor.loadbalancer.server.port: "8000"
+      homepage.group: Finanzas
+      homepage.name: Condor
+      homepage.icon: mdi-bird
+      homepage.href: http://condor.${BASE_DOMAIN:-localhost}
     environment:
       REDIS_URL: redis://redis:6379/0
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
@@ -54,3 +64,8 @@ services:
 volumes:
   redis-data:
   ollama-data:
+
+networks:
+  # Red compartida con el reverse proxy (../proxy). Crear una vez: docker network create proxy
+  proxy:
+    external: true
